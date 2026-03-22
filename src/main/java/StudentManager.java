@@ -1,12 +1,35 @@
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.sql.*;
 import java.util.InputMismatchException;
+import java.util.Properties;
 import java.util.Scanner;
 
 public class StudentManager {
 
-    private static final String DB_URL = "jdbc:mariadb://localhost:3306/collegeDB";
-    private static final String DB_USER = "student_admin";
-    private static final String DB_PASS = "atherson";
+    private static String DB_URL;
+    private static String DB_USER;
+    private static String DB_PASS;
+
+    static {
+        loadConfig();
+    }
+
+    private static void loadConfig(){
+        Properties prop = new Properties();
+        try (FileInputStream input = new FileInputStream("config.properties")){
+            prop.load(input);
+            DB_URL = prop.getProperty("db.url");
+            DB_USER = prop.getProperty("db.user");
+            DB_PASS = prop.getProperty("db.pass");
+
+        } catch (IOException ex) {
+            System.err.println("[ERROR_!!] Couldnt find the config.properties file!!");
+            System.err.println("Make Sure it exists in the project root. ");
+            System.exit(1); //Stop the app if can't connect to the config.properties file
+        }
+    }
+
 
     public static void main(String[] args) {
         try {
